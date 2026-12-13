@@ -136,7 +136,7 @@ To update, quit SnapFloat from the tray first (Scoop won't replace a running app
 **Portable:** download [`SnapFloat.exe`](https://github.com/shaurya-8055/snapfloat/releases/latest) and run it. It sits in the system tray (click `^` near the clock if you don't see it). Press `PrtSc` and select an area.
 
 > [!WARNING]
-> Windows SmartScreen may warn about an unknown publisher because SnapFloat isn't code-signed yet. Click **More info → Run anyway**, or [build it yourself](#%EF%B8%8F-build-from-source). Signing is on its way: see the [code signing policy](CODE_SIGNING.md).
+> Windows SmartScreen may warn about an unknown publisher because SnapFloat isn't code-signed yet. Click **More info → Run anyway**, or [build it yourself](#%EF%B8%8F-build-from-source). Free code signing from [SignPath Foundation](https://signpath.org) is on its way: see the [code signing policy](CODE_SIGNING.md).
 
 ### 🐧 Linux: AppImage (any distro)
 ```sh
