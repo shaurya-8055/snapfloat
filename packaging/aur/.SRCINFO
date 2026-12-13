@@ -1,0 +1,26 @@
+pkgbase = snapfloat
+	pkgdesc = Screenshots that float, then disappear: drag them into any app, mark up, copy text, scrolling capture, screen recording
+	pkgver = 1.3.0
+	pkgrel = 1
+	url = https://github.com/shaurya-8055/snapfloat
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	depends = python
+	depends = pyside6
+	depends = python-jeepney
+	depends = wl-clipboard
+	depends = hicolor-icon-theme
+	optdepends = tesseract: Copy text and Hide private info
+	optdepends = tesseract-data-eng: English for Copy text
+	optdepends = python-zxing-cpp: Read QR code (AUR)
+	optdepends = gst-plugin-pipewire: screen recording on Wayland
+	optdepends = gst-plugins-bad: screen recording on Wayland
+	optdepends = ffmpeg: screen recording on X11
+	source = snapfloat-1.3.0.tar.gz::https://github.com/shaurya-8055/snapfloat/archive/refs/tags/v1.3.0.tar.gz
+	sha256sums = e892659490dd8033cd2f4a3b6462dfa313a53313d60a48a4a3ab29e323a4ccf4
+
+pkgname = snapfloat

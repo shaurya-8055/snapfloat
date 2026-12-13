@@ -25,7 +25,7 @@ Take a screenshot and a thumbnail floats in the corner of your screen. Drag it s
 ---
 
 ## 📑 Contents
-[✨ Features](#-features) · [📥 Install](#-install) · [⌨️ How to use](#%EF%B8%8F-how-to-use) · [🖍️ Markup](#%EF%B8%8F-markup) · [⚙️ Settings](#%EF%B8%8F-settings) · [🔒 Privacy](#-privacy-where-screenshots-go) · [🐧 Platform notes](#-platform-notes) · [🩺 Troubleshooting](#-troubleshooting) · [🗑️ Uninstall](#%EF%B8%8F-uninstall) · [🛠️ Build](#%EF%B8%8F-build-from-source) · [🤝 Contributing](#-contributing) · [🗺️ Roadmap](#%EF%B8%8F-roadmap)
+[✨ Features](#-features) · [📥 Install](#-install) · [⌨️ How to use](#%EF%B8%8F-how-to-use) · [🖍️ Markup](#%EF%B8%8F-markup) · [⚙️ Settings](#%EF%B8%8F-settings) · [🔒 Privacy](#-privacy-where-screenshots-go) · [✍️ Code signing policy](CODE_SIGNING.md) · [🐧 Platform notes](#-platform-notes) · [🩺 Troubleshooting](#-troubleshooting) · [🗑️ Uninstall](#%EF%B8%8F-uninstall) · [🛠️ Build](#%EF%B8%8F-build-from-source) · [🤝 Contributing](#-contributing) · [🗺️ Roadmap](#%EF%B8%8F-roadmap)
 
 ## ✨ Features
 
@@ -136,7 +136,7 @@ To update, quit SnapFloat from the tray first (Scoop won't replace a running app
 **Portable:** download [`SnapFloat.exe`](https://github.com/shaurya-8055/snapfloat/releases/latest) and run it. It sits in the system tray (click `^` near the clock if you don't see it). Press `PrtSc` and select an area.
 
 > [!WARNING]
-> Windows SmartScreen may warn about an unknown publisher because SnapFloat isn't code-signed yet. Click **More info → Run anyway**, or [build it yourself](#%EF%B8%8F-build-from-source).
+> Windows SmartScreen may warn about an unknown publisher because SnapFloat isn't code-signed yet. Click **More info → Run anyway**, or [build it yourself](#%EF%B8%8F-build-from-source). Signing is on its way: see the [code signing policy](CODE_SIGNING.md).
 
 ### 🐧 Linux: AppImage (any distro)
 ```sh

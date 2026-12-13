@@ -692,6 +692,23 @@ sel.origin = sf.QPoint(300, 200)
 sel.mouseMoveEvent(QMouseEvent(QEvent.MouseMove, QPointF(900, 700), QPointF(900, 700), Qt.LeftButton, Qt.LeftButton, Qt.NoModifier))
 assert sel.rect().contains(sel.sel), "a drag past the screen's edge stays on that screen"
 
+# "Save when it disappears": a shot that times out is copied to the save folder; with it off, nothing lands there
+for t in list(app.thumbs):
+    t.dismiss()
+for on in (False, True):
+    folder = sf.Path(tempfile.mkdtemp())
+    app.cfg.set("folder", str(folder))
+    app.cfg.set("save", on)
+    app.show_shot(pix)
+    app.wait_written()
+    app.processEvents()
+    t = app.thumbs[-1]
+    t.expire()
+    assert t.leaving
+    saved = list(folder.iterdir())
+    assert (len(saved) == 1 and saved[0].name == t.path.name and saved[0].stat().st_size > 0) if on else not saved, saved
+app.cfg.set("save", False)
+
 # "Close after pasting": an app pasting the shot closes its thumbnail without saving it, like a drop. Clipboard
 # managers grab every new copy straight away (GNOME's own does), so a read within PASTE_GRACE is not a paste.
 for t in list(app.thumbs):
