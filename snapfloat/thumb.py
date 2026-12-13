@@ -260,7 +260,7 @@ class Thumb(QWidget):
         m = Menu(self)
         if not self.video:
             m.addAction("Mark up…", self.markup)
-            m.addAction("Copy", lambda: self.app.copy(self.full, self.path))
+            m.addAction("Copy", lambda: self.app.copy(self.full, self.path, self))
             m.addAction("Copy text", self.copy_text).setEnabled(bool(tesseract()))
             qr = m.addAction("Read QR code", lambda: self.notify(*read_qr(self.full.toImage())))
             qr.setEnabled(zxingcpp is not None)
@@ -321,7 +321,7 @@ class Thumb(QWidget):
         """Markup done: the thumbnail, its file, the clipboard and Recent all get the edited version."""
         self.full = pix
         self.path.with_suffix(".jpg").unlink(missing_ok=True)
-        self.app.write(pix, self.path, (lambda: self.app.copy(pix, self.path)) if self.app.cfg.copy else None)
+        self.app.write(pix, self.path, (lambda: self.app.copy(pix, self.path, self)) if self.app.cfg.copy else None)
         self.build()
         self.update()
         self.app.remember(self.path, pix)
@@ -358,6 +358,11 @@ class Thumb(QWidget):
             self.save(dest)
         if isValid(self):
             self.restart()
+
+    def pasted(self):
+        """Pasted into an app: it's been used, like a drop, so it goes without being saved."""
+        if not (self.editor or self.dragging):
+            self.dismiss()
 
     def expire(self):
         if self.app.cfg.save:

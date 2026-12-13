@@ -283,10 +283,12 @@ class App(QApplication):
         if self.cfg.watch_clipboard and not cb.ownsClipboard() and cb.mimeData().hasImage():
             self.show_shot(QPixmap.fromImage(cb.image()), copy=False, capture=False)
 
-    def copy(self, pix, path=None):
+    def copy(self, pix, path=None, thumb=None):
+        """With "Close after pasting", pasting the thumb's image into an app closes the thumb, like dropping it."""
         if path:
             self.wait_written(path)  # wl-copy reads the file
-        set_clipboard(pix, path)
+        pasted = (lambda: isValid(thumb) and thumb.pasted()) if thumb and self.cfg.paste_close else None
+        set_clipboard(pix, path, on_paste=pasted)
 
     def write(self, pix, path, then=None):
         """Save a screenshot as PNG on a worker thread: a long scrolling capture took over a second on the UI thread,
@@ -379,12 +381,14 @@ class App(QApplication):
             self.busy_since = 0.0
         if pix is not None and not pix.isNull():
             clip = copy and self.cfg.copy
-            if path is None:
-                path = new_path()
-                self.write(pix, path, (lambda: self.copy(pix, path)) if clip else None)
+            fresh = path is None
+            path = path or new_path()
+            t = Thumb(self, path, pix)
+            if fresh:
+                self.write(pix, path, (lambda: self.copy(pix, path, t)) if clip else None)
             elif clip:
-                self.copy(pix, path)
-            self.thumbs.append(Thumb(self, path, pix))
+                self.copy(pix, path, t)
+            self.thumbs.append(t)
             self.remember(path, pix)
             if len(self.thumbs) > MAX_THUMBS:  # oldest first, but never one being edited, dragged or pinned
                 victim = next((t for t in self.thumbs[:-1] if not (t.editor or t.pinned or t.dragging)), None)

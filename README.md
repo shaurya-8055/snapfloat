@@ -253,6 +253,7 @@ Open from the tray icon → **Settings…**
 | Position | Which screen corner | bottom-right |
 | Size | Thumbnail size | 220 px |
 | Copy to clipboard | Also put every shot on the clipboard | on |
+| Close after pasting | Pasting a shot into an app closes its thumbnail, like dragging it does, so it isn't saved either. Clipboard managers that copy everything at once don't count | off |
 | Send smaller files | Drag a JPG (max 1920 px) instead of the full PNG | off |
 | Save when it disappears | Keep a copy in the save folder after timeout | off |
 | Save folder | Where *Save* puts files | `~/Pictures/Screenshots` |

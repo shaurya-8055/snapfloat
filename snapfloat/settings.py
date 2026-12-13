@@ -113,6 +113,7 @@ class Settings(QDialog):
         self.thumb_size = self.slider(120, 400, c.size, lambda v: f"{v} px")
         self.corner = CornerPicker(c.corner)
         self.copy_t, self.save_t, self.small_t = toggle(c.copy), toggle(c.save), toggle(c.small)
+        self.paste_t = toggle(c.paste_close)
         self.autostart_t, self.watch_t = toggle(c.autostart), toggle(c.watch_clipboard)
         self.sound_t, self.flash_t, self.print_t = toggle(c.sound), toggle(c.flash), toggle(c.print_key)
         self.folder = QLineEdit(c.folder, toolTip=c.folder)
@@ -160,6 +161,7 @@ class Settings(QDialog):
             ("Size", None, self.thumb_size)]))
         root.addWidget(self.card("After capture", [
             ("Copy to clipboard", "Paste anywhere with Ctrl+V", self.copy_t),
+            ("Close after pasting", "A pasted shot counts as used, like a dragged one: not saved", self.paste_t),
             ("Send smaller files", f"Drag as JPG, max {SMALL_MAX} px: faster uploads", self.small_t),
             ("Save when it disappears", "Off: it's deleted, nothing piles up", self.save_t),
             ("Save folder", None, folder_row)]))
@@ -253,7 +255,8 @@ class Settings(QDialog):
 
     def accept(self):
         values = dict(seconds=self.seconds.value(), corner=self.corner.value(), size=self.thumb_size.value(),
-                      copy=self.copy_t.isChecked(), save=self.save_t.isChecked(), small=self.small_t.isChecked(),
+                      copy=self.copy_t.isChecked(), paste_close=self.paste_t.isChecked(), save=self.save_t.isChecked(),
+                      small=self.small_t.isChecked(),
                       folder=self.folder.text().strip() or DEFAULTS["folder"], region_key=self.region_key.text(),
                       screen_key=self.screen_key.text(), autostart=self.autostart_t.isChecked(),
                       watch_clipboard=self.watch_t.isChecked(), sound=self.sound_t.isChecked(), flash=self.flash_t.isChecked(),

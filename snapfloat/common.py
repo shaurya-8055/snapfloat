@@ -1,8 +1,8 @@
 """Settings, constants and helpers shared by the windows: theme, clipboard, icon."""
-import os, shutil, subprocess, sys, time
+import os, shlex, shutil, subprocess, sys, time
 from pathlib import Path
 
-from PySide6.QtCore import QRectF, QSettings, Qt, qVersion
+from PySide6.QtCore import QByteArray, QFileSystemWatcher, QMimeData, QRectF, QSettings, Qt, QTimer, qVersion
 from PySide6.QtGui import QColor, QGuiApplication, QIcon, QImageReader, QPainter, QPen, QPixmap
 
 from .system import tmp_dir
@@ -19,7 +19,7 @@ if sys.platform.startswith("linux"):
 DEFAULTS = dict(seconds=6, corner="bottom-right", size=220, copy=True, save=False,
                 folder=str(Path.home() / "Pictures" / "Screenshots"), region_key="Ctrl+Shift+4",
                 screen_key="Ctrl+Shift+3", print_key=True, watch_clipboard=False, autostart=True, small=False, sound=True, flash=True, bound="",
-                ocr_langs="")
+                ocr_langs="", paste_close=False)
 
 
 CORNERS = ["bottom-right", "bottom-left", "top-right", "top-left"]
@@ -86,8 +86,61 @@ def recording_icon():
     return QIcon(pix)
 
 
-def set_clipboard(pix=None, path=None, text=None):
-    """Wayland only lets a *focused* app set the clipboard, and thumbnails never take focus: hand it to wl-copy."""
+PASTE_GRACE = 0.5  # s: clipboard managers (GNOME's own, Klipper...) copy each new clipboard at once; pastes come later
+
+
+_paste = None  # what watches the clipboard for a paste: only the latest image copy
+
+
+class PasteWatch(QMimeData):
+    """Windows and X11 hand the image over only when an app asks for it: an ask after PASTE_GRACE is a paste."""
+    def __init__(self, pix, on_paste):
+        super().__init__()
+        self.on_paste, self.since = on_paste, time.monotonic()
+        self.setImageData(pix.toImage())
+        if os.name == "nt":  # Win+V history reads every new clipboard at once, which would look like a paste
+            self.setData('application/x-qt-windows-mime;value="ExcludeClipboardContentFromMonitorProcessing"',
+                         QByteArray(b"\0"))
+
+    def retrieveData(self, mime, kind):
+        if (self.on_paste and (mime == "application/x-qt-image" or mime.startswith("image/"))
+                and time.monotonic() - self.since > PASTE_GRACE):
+            QTimer.singleShot(0, self.on_paste)  # once Qt has answered the app
+            self.on_paste = None
+        return super().retrieveData(mime, kind)
+
+
+def wl_copy_watched(f, on_paste):
+    """wl-copy runs `cat` for every paste: a stand-in cat notes each one in a file, then passes the image on."""
+    global _paste
+    d = tmp_dir()
+    shim = d / "cat"
+    if not shim.exists():
+        shim.write_text(f'#!/bin/sh\necho >> "$SNAPFLOAT_PASTES"\nexec {shlex.quote(shutil.which("cat") or "/bin/cat")} "$@"\n')
+        shim.chmod(0o700)
+    log = d / f"pastes-{time.time_ns()}"
+    log.touch()
+    since = log.stat().st_mtime
+    subprocess.run(["wl-copy", "--type", "image/png"], stdin=f, timeout=5, check=True,
+                   env=dict(os.environ, PATH=f"{d}{os.pathsep}{os.environ.get('PATH', '')}", SNAPFLOAT_PASTES=str(log)))
+    watch = QFileSystemWatcher([str(log)])
+    def changed():
+        try:
+            pasted = log.stat().st_mtime - since > PASTE_GRACE
+        except OSError:  # the temp folder went
+            pasted = False
+        if pasted and _paste is watch:
+            watch.removePath(str(log))
+            on_paste()
+    watch.fileChanged.connect(changed)
+    _paste = watch
+
+
+def set_clipboard(pix=None, path=None, text=None, on_paste=None):
+    """Wayland only lets a *focused* app set the clipboard, and thumbnails never take focus: hand it to wl-copy.
+    on_paste() runs the first time an app pastes the image (a later copy replaces the watch)."""
+    global _paste
+    _paste = None
     if WAYLAND and shutil.which("wl-copy"):
         try:
             if text is not None:
@@ -97,12 +150,18 @@ def set_clipboard(pix=None, path=None, text=None):
                     path = tmp_dir() / f"clip-{time.time_ns()}.png"
                     pix.save(str(path), "PNG")
                 with open(path, "rb") as f:
-                    subprocess.run(["wl-copy", "--type", "image/png"], stdin=f, timeout=5, check=True)
+                    if on_paste:
+                        wl_copy_watched(f, on_paste)
+                    else:
+                        subprocess.run(["wl-copy", "--type", "image/png"], stdin=f, timeout=5, check=True)
             return
         except (OSError, subprocess.SubprocessError):
             pass  # fall back to Qt (works whenever we do have focus)
     if text is not None:
         QGuiApplication.clipboard().setText(text)
+    elif on_paste:
+        _paste = PasteWatch(pix, on_paste)
+        QGuiApplication.clipboard().setMimeData(_paste)
     else:
         QGuiApplication.clipboard().setPixmap(pix)
 

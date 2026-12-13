@@ -692,6 +692,33 @@ sel.origin = sf.QPoint(300, 200)
 sel.mouseMoveEvent(QMouseEvent(QEvent.MouseMove, QPointF(900, 700), QPointF(900, 700), Qt.LeftButton, Qt.LeftButton, Qt.NoModifier))
 assert sel.rect().contains(sel.sel), "a drag past the screen's edge stays on that screen"
 
+# "Close after pasting": an app pasting the shot closes its thumbnail without saving it, like a drop. Clipboard
+# managers grab every new copy straight away (GNOME's own does), so a read within PASTE_GRACE is not a paste.
+for t in list(app.thumbs):
+    t.dismiss()
+saved = sf.Path(tempfile.mkdtemp())
+app.cfg.set("folder", str(saved))
+app.cfg.set("save", True)
+for on in (False, True):
+    app.cfg.set("paste_close", on)
+    app.show_shot(pix)
+    app.wait_written()
+    app.processEvents()
+    t = app.thumbs[-1]
+    app.clipboard().mimeData().imageData()  # a clipboard manager, at once
+    app.processEvents()
+    assert not t.leaving, "a read right after the copy is a clipboard manager, not a paste"
+    sf.PASTE_GRACE = 0
+    app.clipboard().mimeData().imageData()  # an app pasting, later
+    app.processEvents()
+    sf.PASTE_GRACE = 0.5
+    assert t.leaving is on, f"paste_close={on}"
+    if not on:
+        t.dismiss()
+assert not list(saved.iterdir()), "a pasted or closed shot isn't saved"
+app.cfg.set("save", False)
+app.cfg.set("paste_close", False)
+
 # --self-test checks a build end to end and exits non-zero on any failure
 r = sf.subprocess.run([sys.executable, "-m", "snapfloat", "--self-test"], capture_output=True, text=True, timeout=120,
                       cwd=os.path.dirname(os.path.abspath(__file__)))
