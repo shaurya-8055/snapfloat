@@ -160,6 +160,14 @@ cd snapfloat
 ```
 Then log out and back in once. SnapFloat registers its shortcuts in *Settings → Keyboard → Custom Shortcuts* when it starts. Run `./install.sh` again to update.
 
+### 🔵 Arch Linux, from the PKGBUILD
+```sh
+git clone https://github.com/shaurya-8055/snapfloat
+cd snapfloat/packaging/aur
+makepkg -si
+```
+`makepkg -si` installs the dependencies with pacman, builds the package and installs it. For *Read QR code*, also install `python-zxing-cpp` from the AUR. Log out and back in once on GNOME, as above.
+
 <details>
 <summary><b>Other Linux desktops (KDE, XFCE, …)</b></summary>
 
@@ -314,6 +322,7 @@ The easiest way on any system: **Settings → Uninstall…**. It removes the sho
 - **Windows, portable:** *Settings → Uninstall…* (or `SnapFloat.exe --uninstall`), then delete `SnapFloat.exe`
 - **Linux, `install.sh`:** `snapfloat --uninstall` (or `./install.sh --uninstall`)
 - **Linux, AppImage:** `./SnapFloat-x86_64.AppImage --uninstall`, then delete the file
+- **Linux, Arch package:** `snapfloat --uninstall` (shortcuts, settings, GNOME extension), then `sudo pacman -R snapfloat`
 
 ## 🛠️ Build from source
 ```sh
